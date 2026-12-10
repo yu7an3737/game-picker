@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘의 게임 픽 - 맞춤 게임 추천</title>
+<meta name="claude:search" content="플랫폼(PC, 모바일, 콘솔)을 고르고 플레이 시간, 장르, 플레이 스타일, 함께할 사람에 대한 설문에 답하면 평가가 좋은 게임을 1위부터 3위까지 추천해 주는 게임 추천 사이트입니다. 밝은 파스텔 배경에 큰 선택 카드와 시상대 형태의 결과 화면으로 구성되어 있습니다. 게임 큐레이터, 게임 추천 퀴즈와 비슷합니다. 동의하면 AI가 설문에 맞춰 직접 게임을 추천하는 기능도 있습니다. 2D·3D, 시점, 세부 장르도 물어봅니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#edf0ff;--ink:#171b4d;--mut:#5b6091;--card:#fff;--line:#cfd5fb;--acc:#3347ff;--onacc:#fff;--pop:#ffc83d;--onpop:#171b4d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12143a;--ink:#eef0ff;--mut:#a3a8d9;--card:#1c1f52;--line:#34388a;--acc:#8d9bff;--onacc:#12143a}}
+:root[data-theme="dark"]{--bg:#12143a;--ink:#eef0ff;--mut:#a3a8d9;--card:#1c1f52;--line:#34388a;--acc:#8d9bff;--onacc:#12143a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:28px 20px 56px}
+h1,h2,.rk{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em}
+h1{font-size:clamp(40px,9vw,68px);line-height:1.1;margin:8vh 0 16px}
+h2{font-size:clamp(26px,5.5vw,36px);line-height:1.25;margin:20px 0 6px}
+p.lead{color:var(--mut);font-size:18px;max-width:34em;margin:0 0 28px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .35s}
+.top{display:flex;align-items:center;gap:14px;min-height:36px}
+.top .bar{flex:1}
+.back{background:none;border:0;color:var(--mut);font:inherit;cursor:pointer;padding:6px 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .12s,border-color .12s}
+.opt:hover{border-color:var(--acc);transform:translateY(-2px)}
+.opt[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:var(--onacc)}
+.opt b{display:block;font-size:18px}
+.opt span{font-size:14px;opacity:.8}
+.btn{background:var(--acc);color:var(--onacc);border:0;border-radius:999px;padding:14px 30px;font:700 17px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.hint{color:var(--mut);font-size:14px;margin-top:14px}
+.act{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.load{text-align:center;padding:18vh 0;font-family:"Black Han Sans",sans-serif;font-size:28px}
+.pod{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.win{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px 22px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px}
+.win.r1{border-color:var(--pop);border-width:3px;padding:26px 24px}
+.rk{font-size:56px;line-height:1;color:var(--acc);grid-row:span 3}
+.r1 .rk{font-size:84px;color:var(--ink);background:var(--pop);color:var(--onpop);padding:6px 16px;border-radius:14px;align-self:start}
+.win h3{margin:0;font-size:22px}
+.r1 h3{font-size:26px}
+.meta{color:var(--mut);font-size:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags em{font-style:normal;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.sc{font-weight:700}
+.sc b{color:var(--acc);font-size:20px}
+.why{margin:4px 0 0;font-size:15px}
+.win a{color:var(--acc);font-weight:700}
+@media (max-width:520px){.win{grid-template-columns:1fr}.rk{grid-row:auto}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var S=[
+{k:"p",q:"어떤 환경에서 게임을 하시나요?",o:[["P","PC","스팀 · 에픽 · 설치형"],["M","모바일","스마트폰 · 태블릿"],["C","콘솔","플스 · 엑박 · 스위치"]]},
+{k:"t",q:"평소 한 번에 얼마나 플레이하나요?",o:[["1","30분 안팎","짬짬이 가볍게"],["2","1~2시간","저녁에 한 판 제대로"],["3","3시간 이상","주말 몰아하기"]]},
+{k:"g",q:"좋아하는 장르를 모두 골라 주세요",m:1,o:[["a","액션 · RPG","전투와 성장"],["f","슈팅","총 쏘고 조준하기"],["s","전략 · 시뮬레이션","계획하고 키우기"],["z","퍼즐 · 캐주얼","머리 쓰며 가볍게"],["v","어드벤처","이야기와 탐험"],["r","스포츠 · 레이싱","속도와 승부"]]},
+{k:"s",q:"어떤 플레이 스타일을 좋아하세요?",o:[["h","느긋하게 힐링","스트레스 없이 편하게"],["c","경쟁 · 도전","어려울수록 짜릿하게"],["s","스토리 몰입","영화처럼 빠져들기"],["e","자유로운 탐험","내 마음대로 돌아다니기"]]},
+{k:"c",q:"누구와 플레이하나요?",o:[["a","혼자서","나만의 속도로"],["f","친구와","같이 떠들며"],["m","가족과","온 가족이 함께"],["l","연인과","둘이서 협동"]]}];
+/* [이름, 플랫폼, 장르, 시간, 스타일, 함께, 평점(대략적 메타크리틱 · 이용자 평가 기준), 소개] */
+var G=[
+["엘든 링","PC,C","a","3","c,e","a,f",96,"광활한 오픈월드를 도전하며 정복하는 다크 판타지 액션 RPG"],
+["젤다의 전설 티어스 오브 더 킹덤","C","v,a","3","e,s","a",96,"하늘과 땅, 지하까지 자유롭게 누비는 창의적 모험"],
+["레드 데드 리뎀션 2","PC,C","v,a","3","s,e","a",97,"서부 시대를 살아가는 영화 같은 이야기와 압도적 몰입감"],
+["더 위쳐 3","PC,C","a","3","s,e","a",93,"선택이 이야기를 바꾸는 명작 오픈월드 RPG"],
+["발더스 게이트 3","PC,C","a,s","3","s,c","a,f",96,"최대 4인 협동도 가능한 턴제 RPG의 정점"],
+["스타듀 밸리","PC,M,C","s,z","2,3","h","a,f,m",89,"농사 짓고 마을 사람들과 어울리는 힐링 농장 생활"],
+["마인크래프트","PC,M,C","v,s","2,3","h,e","a,f,m",93,"무엇이든 만들고 탐험하는 샌드박스의 대명사"],
+["헬다이버즈 2","PC,C","f","2","c,e","f",82,"친구와 팀워크로 외계 생명체를 소탕하는 협동 슈팅"],
+["잇 테이크스 투","PC,C","v","2","s,e","l,f",88,"둘이 함께해야만 클리어되는 협동 어드벤처"],
+["모여봐요 동물의 숲","C","s","3","h","a,f,m,l",90,"무인도에서 느긋하게 꾸미고 교류하는 생활 시뮬레이션"],
+["마리오 카트 8 디럭스","C","r","1,2","c,h","f,m,l",92,"누구나 바로 즐기는 파티 레이싱"],
+["포르자 호라이즌 5","PC,C","r","2","e,h","a,f",92,"멕시코 오픈월드를 달리는 레이싱의 교과서"],
+["로켓 리그","PC,C","r","1,2","c","f",86,"자동차로 축구를 하는 짧고 중독성 강한 대전"],
+["하데스","PC,C","a","2","c,s","a",93,"죽을수록 이야기가 풀리는 로그라이크 액션"],
+["셀레스트","PC,C","v","1,2","c,s","a",94,"따뜻한 이야기를 담은 정교한 플랫포머"],
+["포탈 2","PC,C","z","1,2","e,s","a,l",95,"공간을 뚫는 퍼즐과 위트 있는 대사"],
+["슬레이 더 스파이어","PC,M,C","s","1,2","c","a",89,"덱을 쌓아 탑을 오르는 덱빌딩 로그라이크"],
+["모뉴먼트 밸리 2","M","z","1","h","a,l",88,"눈이 즐거운 착시 퍼즐, 짧고 아름다운 감성 게임"],
+["원신","PC,M,C","a","3","e,s","a,f",85,"애니풍 오픈월드에서 캐릭터를 모으며 탐험"],
+["어몽 어스","PC,M","z","1,2","c","f",86,"친구들과 정체를 숨기고 속고 속이는 추리 파티"],
+["하스스톤","PC,M","s","1,2","c","a",88,"가볍게 한 판씩 두는 카드 대전"],
+["뱀파이어 서바이버즈","PC,M,C","a","1,2","c,h","a",93,"적을 쓸어버리는 쾌감의 짧은 판 로그라이크"],
+["데드 셀즈","PC,M,C","a","2","c","a",89,"빠르고 손맛 좋은 로그베니아 액션"],
+["문명 VI","PC,M,C","s","3","c,e","a,f",88,"문명을 이끌어 역사를 쓰는 턴제 전략"],
+["에이펙스 레전드","PC,C","f","2","c","f",88,"스쿼드 팀플이 매력적인 배틀로얄 슈팅"],
+["오버쿡드 2","PC,C","z","1,2","c,h","f,m,l",82,"좌충우돌 요리 협동, 사이가 시험대에 오르는 파티 게임"],
+["디스코 엘리시움","PC,C","v","3","s","a",91,"대사와 선택으로 풀어가는 깊이 있는 추리 RPG"],
+["언더테일","PC,C","v,z","2","s,h","a",92,"선택에 따라 달라지는 독특한 이야기의 인디 명작"],
+["레지던트 이블 4 리메이크","PC,C","f,v","2,3","c,s","a",93,"긴장감 넘치는 서바이벌 호러 액션"],
+["고로고아","M","z,v","1","e,s","a",90,"손으로 그린 그림 속 퍼즐을 풀어가는 모바일 명작"],
+["브롤 스타즈","M","f","1","c","f",80,"3분 안에 끝나는 가벼운 팀 대전"],
+["클래시 로얄","M","s","1","c","a,f",80,"짧은 시간에 승부가 나는 실시간 카드 전략"],
+["알토의 오디세이","M","r","1","h","a,l",85,"사막을 미끄러지듯 달리는 잔잔한 감성 러너"]];
+var L={P:"PC",M:"모바일",C:"콘솔"},GN={a:"액션·RPG",f:"슈팅",s:"전략·시뮬",z:"퍼즐·캐주얼",v:"어드벤처",r:"스포츠·레이싱"};
+var TN={1:"짧게 가능",2:"1~2시간",3:"장시간"},SN={h:"힐링",c:"경쟁·도전",s:"스토리",e:"탐험"};
+var CN={a:"혼자",f:"친구와",m:"가족과",l:"연인과"};
+G.push(["파이널 판타지 14","PC,C","a","3","s,e","a,f",90,"함께 모험하며 성장하는 대표 MMORPG"],["디비니티: 오리지널 신 2","PC,C","a,s","3","s,c","a,f",93,"자유도 높은 전술 턴제 RPG, 협동도 가능"]);
+var DV={"엘든 링":"3|3|R,A|arpg,soul","젤다의 전설 티어스 오브 더 킹덤":"3|3|V,A|explore,aadv","레드 데드 리뎀션 2":"3|1,3|V,A|story,aadv","더 위쳐 3":"3|3|R|arpg,crpg","발더스 게이트 3":"3|q|R|crpg,trpg","스타듀 밸리":"2|q|S,V|sim,sand","마인크래프트":"3|1,3|V|sand,explore","헬다이버즈 2":"3|3|F|coop,tps","잇 테이크스 투":"3|3|V|story","모여봐요 동물의 숲":"3|3|S|sim","마리오 카트 8 디럭스":"3|3|T|race","포르자 호라이즌 5":"3|1,3|T|race","로켓 리그":"3|3|T|sport","하데스":"2|q|A|rogue","셀레스트":"2|s|A,V|plat,story","포탈 2":"3|1|Z|puzzle","슬레이 더 스파이어":"2|u|S|card","모뉴먼트 밸리 2":"3|q|Z|puzzle","원신":"3|3|R|arpg","어몽 어스":"2|q|Z|party","하스스톤":"2|u|S|card","뱀파이어 서바이버즈":"2|q|A|rogue","데드 셀즈":"2|s|A|rogue,plat","문명 VI":"3|q|S|tbs","에이펙스 레전드":"3|1|F|br,fps","오버쿡드 2":"3|q|Z|party","디스코 엘리시움":"3|q|R,V|crpg,story","언더테일":"2|q|R,V|jrpg,story","레지던트 이블 4 리메이크":"3|3|F,A|tps,aadv","고로고아":"2|u|Z,V|puzzle,story","브롤 스타즈":"3|q|F|br","클래시 로얄":"3|q|S|rts,card","알토의 오디세이":"2|s|Z|casual","파이널 판타지 14":"3|3|R|mmo","디비니티: 오리지널 신 2":"3|q|R|trpg,crpg"};
+GN={R:"RPG",A:"액션",F:"슈팅",S:"전략·시뮬레이션",Z:"퍼즐·캐주얼",V:"어드벤처",T:"스포츠·레이싱",arpg:"액션 RPG",trpg:"턴제·전술 RPG",mmo:"MMORPG",crpg:"스토리 RPG",jrpg:"JRPG",rogue:"로그라이크",plat:"플랫포머",soul:"소울라이크",aadv:"액션 어드벤처",fps:"FPS",tps:"TPS",br:"배틀로얄",coop:"협동 슈팅",rts:"실시간 전략",tbs:"턴제 전략",card:"카드·덱빌딩",sim:"생활·경영 시뮬",puzzle:"퍼즐",party:"파티·협동",casual:"캐주얼·러너",story:"스토리 어드벤처",sand:"샌드박스·생존",explore:"탐험",race:"레이싱",sport:"스포츠"};
+var SB={R:[["arpg","액션 RPG","실시간 전투 중심"],["trpg","턴제·전술 RPG (TRPG)","턴을 나눠 전략적으로"],["mmo","MMORPG","온라인에서 다 함께 성장"],["crpg","스토리 RPG (CRPG)","선택과 대화가 핵심"],["jrpg","JRPG","캐릭터·파티 중심"]],A:[["rogue","로그라이크","죽고 다시 도전"],["plat","플랫포머","점프와 정밀 조작"],["soul","소울라이크","어렵지만 보람찬 전투"],["aadv","액션 어드벤처","전투와 탐험을 함께"]],F:[["fps","FPS","1인칭 총격전"],["tps","TPS","3인칭 슈팅"],["br","배틀로얄","마지막 생존자 경쟁"],["coop","협동 슈팅","팀으로 몬스터 소탕"]],S:[["rts","실시간 전략","빠른 판단과 운영"],["tbs","턴제 전략","차분히 수 읽기"],["card","카드·덱빌딩","덱을 짜서 대결"],["sim","생활·경영 시뮬","가꾸고 키우는 재미"]],Z:[["puzzle","퍼즐","생각하는 재미"],["party","파티·협동","같이 웃고 떠들기"],["casual","캐주얼·러너","가볍게 한 판"]],V:[["story","스토리 어드벤처","이야기에 빠져들기"],["sand","샌드박스·생존","만들고 살아남기"],["explore","탐험","세계를 돌아다니기"]],T:[["race","레이싱","속도감"],["sport","스포츠","경기와 승부"]]};
+var VN={1:"1인칭",3:"3인칭",q:"쿼터뷰·탑다운",s:"횡스크롤",u:"고정 화면"};
+S[2].o=[["R","RPG","성장과 모험"],["A","액션","손맛 있는 전투와 조작"],["F","슈팅","총으로 승부"],["S","전략·시뮬레이션","계획하고 키우기"],["Z","퍼즐·캐주얼","가볍게 머리 쓰기"],["V","어드벤처","이야기와 탐험"],["T","스포츠·레이싱","속도와 승부"]];
+S.splice(3,0,{k:"sg",q:"세부 장르도 골라 볼까요? (건너뛰어도 돼요)",m:1,dyn:function(){var r=[];(ans.g||[]).forEach(function(m){r=r.concat(SB[m])});return r}},{k:"d",q:"어떤 화면 느낌이 좋으세요?",o:[["2","2D","평면 그림 같은 화면"],["3","3D","입체적인 공간"],["x","상관없음","둘 다 좋아요"]]},{k:"w",q:"선호하는 시점은 무엇인가요?",o:[["1","1인칭","내 눈으로 보는 시점"],["3","3인칭","캐릭터를 뒤에서 보는 시점"],["q","쿼터뷰·탑다운","위에서 내려다보는 시점"],["s","횡스크롤","옆에서 보는 2D 시점"],["u","고정 화면","카드·퍼즐처럼 화면 중심"],["x","상관없음","시점은 신경 안 써요"]]});
+function A(n,p,t,s,c,r,d,v){G.push([n,p,"",t,s,c,r,d]);DV[n]=v}
+A("그랜드 테프트 오토 VI","C","3","e,s","a,f",99,"13년 만에 돌아온 오픈월드 범죄 액션","3|1,3|V,A|aadv,explore");
+A("포르자 호라이즌 6","PC,C","2","e,h","a,f",91,"일본을 달리는 오픈월드 레이싱","3|1,3|T|race");
+A("레지던트 이블 레퀴엠","PC,C","2,3","s,c","a",89,"시리즈 최신작 서바이벌 호러","3|3|F,A|tps,aadv");
+A("하데스 II","PC,C","2","c,s","a",94,"신화 속을 오르는 로그라이크 액션","3|q|A|rogue");
+A("미나 더 할로어","PC,C","2,3","e,c","a",90,"젤다풍 탐험 액션","2|q|A,V|aadv,explore");
+A("포켓몬 포코피아","C","2,3","h","a,f,m,l",89,"포켓몬과 마을을 가꾸는 힐링 생활","3|3|S|sim");
+A("메우게닉스","PC","2","c","a",88,"고양이로 싸우는 전술 로그라이크","2|q|R,S|trpg");
+A("니오 3","PC,C","3","c","a,f",86,"사무라이 하드코어 액션 RPG","3|3|R,A|soul,arpg");
+A("사로스","C","2","c,s","a",87,"하우스마크의 신작 슈팅 로그라이트","3|3|F,A|tps,rogue");
+A("스타워즈 제로 컴퍼니","PC,C","3","s,c","a",87,"스타워즈 세계의 턴제 전술","3|q|S,R|tbs,trpg");
+A("클레르 옵스퀴르: 33 원정대","PC,C","3","s","a",92,"서사가 돋보이는 턴제 RPG","3|3|R|jrpg,trpg");
+A("할로우 나이트: 실크송","PC,C","3","c,e","a",90,"손맛 좋은 2D 탐험 액션","2|s|A,V|plat,explore");
+A("스플릿 픽션","PC,C","2","e,s","f,l",91,"둘이 즐기는 협동 어드벤처","3|3|V|story");
+A("킹덤 컴: 딜리버런스 II","PC,C","3","s,e","a",88,"사실적인 중세 오픈월드 RPG","3|1|R|crpg");
+A("둠: 더 다크 에이지","PC,C","2","c","a",87,"속도감 넘치는 FPS","3|1|F|fps");
+A("블루 프린스","PC,C","2,3","e,s","a",92,"저택을 탐색하는 퍼즐 어드벤처","3|1|Z|puzzle");
+A("발라트로","PC,M,C","1,2","c","a",90,"포커로 하는 덱빌딩 로그라이크","2|u|S|card");
+A("마리오 카트 월드","C","1,2","c,h","f,m,l",87,"오픈월드 파티 레이싱","3|3|T|race");
+A("동키콩 바난자","C","2","e,h","a,m",91,"부수는 재미의 3D 플랫포머","3|3|A|plat");
+A("고스트 오브 요테이","C","3","s,e","a",87,"에조를 누비는 사무라이 액션","3|3|V,A|aadv,story");
+A("데스 스트랜딩 2","C","3","s,e","a",85,"연결을 잇는 독특한 배송 여정","3|3|V|story,explore");
+A("몬스터 헌터 와일즈","PC,C","3","c,e","a,f",87,"거대 몬스터 협동 사냥","3|3|R,A|arpg");
+A("디스패치","PC,C","2","s","a",88,"선택이 이어지는 히어로 코미디","2|u|V|story");
+A("페르소나 5 로열","PC,C","3","s","a",95,"학원 생활과 던전을 오가는 JRPG","3|3|R|jrpg");
+A("갓 오브 워 라그나로크","PC,C","3","s","a",94,"북유럽 신화 액션 어드벤처","3|3|A,V|aadv,story");
+A("갓 오브 워","PC,C","3","s","a",94,"부자의 여정을 그린 액션","3|3|A,V|aadv,story");
+A("마블 스파이더맨 2","C","2","e,s","a",90,"뉴욕을 날아다니는 히어로 액션","3|3|A,V|aadv");
+A("세키로: 섀도우 다이 트와이스","PC,C","3","c","a",90,"도전적인 검극 액션","3|3|A|soul");
+A("사이버펑크 2077","PC,C","3","s,e","a",86,"미래 도시 오픈월드 RPG","3|1|R|arpg,crpg");
+A("슈퍼 마리오 오디세이","C","2,3","e,h","a,f,m,l",97,"모자로 날아다니는 3D 모험","3|3|A,V|plat,explore");
+A("슈퍼 마리오 브라더스 원더","C","1,2","h,c","f,m,l",92,"놀라움 가득한 2D 마리오","2|s|A|plat");
+A("젤다의 전설 브레스 오브 더 와일드","C","3","e","a",97,"오픈월드 탐험의 교과서","3|3|V,A|explore,aadv");
+A("젤다의 전설 시간의 오카리나 리메이크","C","2,3","s,e","a",96,"고전을 새롭게 되살린 모험","3|3|V,A|aadv,explore");
+A("메트로이드 드레드","C","2","c,e","a",88,"긴장감 있는 2D 탐험 액션","2|s|A,V|plat,explore");
+A("테라리아","PC,M,C","3","e,h","a,f",83,"파고 만들며 모험하는 2D 샌드박스","2|s|V|sand,explore");
+A("팩토리오","PC","3","e,c","a,f",90,"공장 자동화 건설","2|q|S|sim");
+A("서브노티카","PC,C","3","e,s","a",87,"바닷속 생존 탐험","3|1|V|sand,explore");
+A("아우터 와일즈","PC,C","2,3","e,s","a",85,"시간 루프 속 우주 탐험","3|1,3|V,Z|explore,puzzle");
+A("테트리스 이펙트","PC,C","1,2","h","a,l",89,"음악과 어우러지는 퍼즐","3|u|Z|puzzle");
+A("데이브 더 다이버","PC,C","2","h,e","a",90,"낮엔 바다, 밤엔 초밥집","2|s|V,S|explore,sim");
+A("인사이드","PC,C,M","1,2","s","a",91,"대사 없는 디스토피아 퍼즐","2|s|Z,V|puzzle,story");
+A("폴 가이즈","PC,C","1","c,h","f",80,"우당탕 난장판 파티 레이스","3|3|Z|party");
+A("포트나이트","PC,M,C","2","c","f",80,"건설과 슈팅의 배틀로얄","3|3|F|br,tps");
+A("카운터 스트라이크 2","PC","2","c","f",85,"전술 FPS의 대표작","3|1|F|fps");
+A("발로란트","PC","2","c","f",80,"스킬을 쓰는 5대5 전술 슈팅","3|1|F|fps");
+A("리그 오브 레전드","PC","2","c","f",78,"5대5 AOS의 대표주자","3|q|S|rts");
+A("붕괴: 스타레일","PC,M,C","3","s,e","a",86,"우주를 여행하는 턴제 RPG","3|3|R|jrpg");
+A("마블 스냅","PC,M","1","c","a",85,"3분 안에 끝나는 카드 대전","2|u|S|card");
+A("포켓몬 TCG 포켓","M","1","h,c","a,f",80,"매일 열어보는 카드 수집과 대전","2|u|S|card");
+A("포켓몬 유나이트","M,C","1,2","c","f",78,"5대5 팀 대전","3|q|S|rts");
+A("스카이: 빛의 아이들","PC,M,C","2","h,e","a,f,l",85,"함께 날며 빛을 모으는 힐링 여행","3|3|V|explore");
+A("미니 메트로","PC,M,C","1","h","a",84,"노선을 그려 도시를 연결하는 퍼즐","2|u|Z,S|puzzle,sim");
+A("플로렌스","M","1","h,s","a,l",81,"한 사람의 사랑 이야기","2|u|V|story");
+A("콜 오브 듀티: 모바일","M","2","c","f",80,"모바일 FPS와 배틀로얄","3|1|F|fps,br");
+A("PUBG 모바일","M","2","c","f",76,"배틀로얄의 모바일 대표작","3|1,3|F|br");
+A("리그 오브 레전드: 와일드 리프트","M","2","c","f",80,"모바일 5대5 AOS","3|q|S|rts");
+A("쿠키런: 킹덤","M","1,2","h","a",80,"쿠키들과 왕국을 키우는 힐링 게임","2|q|S|sim");
+A("카트라이더 러쉬플러스","M","1","c,h","f",76,"가볍게 즐기는 모바일 카트 레이싱","3|3|T|race");
+A("아스팔트 레전드 유나이트","PC,M,C","1","c,h","a,f",78,"화려한 아케이드 레이싱","3|3|T|race");
+A("씨 오브 시브즈","PC,C","3","e,h","f",77,"친구와 항해하는 해적 모험","3|1,3|V|sand,explore");
+A("스트레이","PC,C","2","e,s","a",83,"고양이가 되어 걷는 사이버펑크 도시","3|3|V|story,explore");
+A("언패킹","PC,C","1","h","a,l",84,"짐을 풀며 인생을 엿보는 퍼즐","2|q|Z|puzzle");
+A("잭박스 파티 팩","PC,C","1,2","h","f,m,l",80,"폰으로 모두 함께 즐기는 파티","2|u|Z|party");
+A("마리오 파티 슈퍼스타즈","C","2","h","f,m,l",80,"미니게임 보드 파티","3|3|Z|party");
+A("닌텐도 스위치 스포츠","C","1","h","f,m,l",75,"몸으로 즐기는 스포츠","3|3|T|sport");
+var ans={},step=-1,app=document.getElementById("app");
+function has(str,v){return str.split(",").indexOf(v)>-1}
+function start(){ans={};step=-1;app.innerHTML='<h1>오늘 뭐 하지?<br>게임 픽</h1><p class="lead">환경을 고르고 질문에 차례로 답하면, 평이 좋은 게임을 골라 1위부터 3위까지 알려드려요.</p><button class="btn" id="go">시작하기</button>';
+document.getElementById("go").onclick=function(){step=0;draw()}}
+function draw(){
+if(step>=S.length)return finish();
+var s=S[step];if(s.dyn)s.o=s.dyn();var sel=ans[s.k]||(s.m?[]:null);
+var h='<div class="top"><button class="back" id="bk">뒤로</button><div class="bar"><i style="width:'+(step/S.length*100)+'%"></i></div><span class="meta">'+(step+1)+'/'+S.length+'</span></div><h2>'+s.q+'</h2>';
+if(s.m)h+='<p class="hint">여러 개 선택할 수 있어요.</p>';
+h+='<div class="grid">';
+s.o.forEach(function(o){var on=s.m?sel.indexOf(o[0])>-1:sel===o[0];h+='<button class="opt" data-v="'+o[0]+'" aria-pressed="'+on+'"><b>'+o[1]+'</b><span>'+o[2]+'</span></button>'});
+h+='</div>';
+if(s.m)h+='<div class="act"><button class="btn" id="nx"'+(sel.length||s.k=="sg"?'':' disabled')+'>다음</button></div>';
+app.innerHTML=h;
+document.getElementById("bk").onclick=function(){if(step===0)start();else{step--;draw()}};
+var bs=app.querySelectorAll(".opt");
+bs.forEach(function(b){b.onclick=function(){var v=b.dataset.v;
+if(s.m){var a=ans[s.k]||[],i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v);ans[s.k]=a;draw()}
+else{ans[s.k]=v;step++;draw()}}});
+if(s.m)document.getElementById("nx").onclick=function(){step++;draw()};
+window.scrollTo(0,0)}
+var TL={1:"30분 안팎",2:"1~2시간",3:"3시간 이상"};
+async function ask(done){
+app.innerHTML='<div class="load" role="status">AI가 취향에 맞는 최신 게임을 고르는 중…<p class="meta" style="font:14px sans-serif">최대 1분 정도 걸릴 수 있어요</p></div>';
+try{
+var sm=window.claude?await Promise.race([claude.use("sample"),new Promise(function(r){setTimeout(function(){r(null)},8000)})]):null;
+if(!sm)return done(null,"AI 기능을 쓸 수 없어요");
+var q="당신은 게임 큐레이터입니다. 아래 조건에 맞고 평이 좋은 게임 3개를 최신작도 고려해 추천하세요. 반드시 해당 플랫폼에서 실제로 출시된 게임만 고르고, 확실하지 않은 정보는 지어내지 마세요.\n플랫폼: "+L[ans.p]+"\n한 번에 플레이하는 시간: "+TL[ans.t]+"\n선호 장르: "+ans.g.map(function(x){return GN[x]}).join(", ")+"\n플레이 스타일: "+SN[ans.s]+"\n함께하는 사람: "+CN[ans.c]+"\n세부 장르: "+((ans.sg||[]).map(function(x){return GN[x]}).join(", ")||"상관없음")+"\n그래픽: "+(ans.d=="x"?"상관없음":ans.d+"D")+"\n시점: "+(ans.w=="x"?"상관없음":VN[ans.w])+"\n다른 설명 없이 JSON 배열만 출력하세요. 각 항목에 dim(2D 또는 3D)과 view(시점, 한국어) 필드도 포함하세요. 형식: [{\"name\":\"게임 이름\",\"platforms\":[\"P\",\"M\",\"C\" 중 해당하는 것],\"genres\":[\"한국어 장르\"],\"rating\":메타크리틱 또는 이용자 평가 대략 점수(모르면 0),\"match\":취향 일치율 0~100,\"desc\":\"한 줄 소개\",\"reason\":\"추천 이유 한 문장\"}] 평점과 일치율이 높은 순서로 3개.";
+var o=await sm.json(q);
+var a=(Array.isArray(o)?o:(o&&o.games)||[]).slice(0,3);
+if(!a.length)return done(null,"AI 응답을 읽지 못했어요");
+var res=a.map(function(x){return{g:[String(x.name||""),(x.platforms||[]).join(","),(x.genres||[]).join(","),"","","",Number(x.rating)||0,String(x.desc||"").replace(/[.。]+$/,"")],m:Math.round(Number(x.match))||0,why:x.reason?[String(x.reason)]:[]}});
+var E=function(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})};res.forEach(function(r,i){r.g[8]=E(a[i].dim||"");r.g[9]=E(a[i].view||"");r.g[0]=E(r.g[0]);r.g[1]=E(r.g[1]);r.g[2]=E(r.g[2]);r.g[7]=E(r.g[7]);r.why=r.why.map(E)});done(res)
+}catch(e){done(null,"AI 추천에 실패했어요")}}
+function finish(){
+ask(function(ai,note){
+var res=ai||G.filter(function(g){return has(g[1],ans.p)}).map(function(g){
+var d=DV[g[0]].split("|"),dm=d[2].split(","),sb=d[3].split(","),want=[],gm=ans.g.filter(function(x){return dm.indexOf(x)>-1}),sc=0,why=[];ans.g.forEach(function(m){SB[m].forEach(function(o){want.push(o[0])})});var sg=(ans.sg||[]).filter(function(x){return want.indexOf(x)>-1}),sm2=sg.filter(function(x){return sb.indexOf(x)>-1});
+if(gm.length){sc+=2;why.push(gm.map(function(x){return GN[x]}).join("·")+" 장르")}if(sg.length?sm2.length:gm.length){sc+=1.5;if(sm2.length)why.push(sm2.map(function(x){return GN[x]}).join("·"))}if(ans.d=="x"||d[0]==ans.d){sc+=1;if(ans.d!="x")why.push(ans.d+"D")}if(ans.w=="x"||d[1].split(",").indexOf(ans.w)>-1){sc+=1;if(ans.w!="x")why.push(VN[ans.w]+" 시점")}
+if(has(g[4],ans.s)){sc+=1.5;why.push(SN[ans.s]+" 스타일")}
+if(has(g[5],ans.c)){sc+=1.5;why.push(CN[ans.c]+" 하기 좋음")}
+if(has(g[3],ans.t)){sc+=1;why.push(TN[ans.t]+" 플레이에 적합")}
+g=g.slice();g[2]=sb.map(function(x){return GN[x]}).join(",");g[8]=d[0]+"D";g[9]=d[1].split(",").map(function(x){return VN[x]}).join("·");return{g:g,m:Math.round(sc/9.5*100),t:sc*1.3+(g[6]-70)/8,why:why}}).sort(function(a,b){return b.t-a.t||b.g[6]-a.g[6]}).slice(0,3);
+var d=new Date(),ts=d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+var h='<div class="top"><div class="bar"><i style="width:100%"></i></div></div><h2>당신을 위한 TOP 3</h2><p class="meta">'+L[ans.p]+' · '+CN[ans.c]+' · '+ts+' 기준 추천 · '+(ai?'AI 추천':'기본 목록 추천'+(note?' ('+note+')':''))+'</p><div class="pod">';
+res.forEach(function(r,i){var g=r.g;
+h+='<article class="win r'+(i+1)+'">'+'<div class="rk">'+(i+1)+'위</div><h3>'+g[0]+'</h3><div class="tags">'+g[1].split(",").map(function(p){return"<em>"+(L[p]||p)+"</em>"}).join("")+g[2].split(",").map(function(x){return"<em>"+(GN[x]||x)+"</em>"}).join("")+(g[8]?"<em>"+g[8]+"</em>":"")+(g[9]?"<em>"+g[9]+"</em>":"")+'</div><div><span class="sc">평점 <b>'+(g[6]||"-")+'</b> · 취향 일치 <b>'+r.m+'%</b></span><p class="why">'+g[7]+'.</p><p class="meta">'+(r.why.length?"추천 이유: "+r.why.join(", "):"평점이 높아 추천해요")+'</p></div></article>'});
+h+='</div><p class="hint">'+(ai?'AI가 만든 추천이라 평점과 출시 정보가 정확하지 않을 수 있어요. 구매 전 스토어에서 꼭 확인해 주세요.':'평점은 메타크리틱과 이용자 평가를 바탕으로 한 대략적인 수치이며, 플랫폼별 출시 현황은 스토어에서 확인해 주세요.')+'</p><div class="act"><button class="btn" id="rt">다시 추천받기</button></div>';
+app.innerHTML=h;document.getElementById("rt").onclick=start;window.scrollTo(0,0)})}
+start();
+</script>
+</body>
+</html>
