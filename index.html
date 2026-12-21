@@ -210,7 +210,7 @@ var E=function(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.c
 }catch(e){done(null,"AI 추천에 실패했어요")}}
 function finish(){
 ask(function(ai,note){
-var res=ai||G.filter(function(g){return has(g[1],ans.p)}).map(function(g){
+var res=ai||G.filter(function(g){return has(g[1].replace(/PC/g,"P"),ans.p)}).map(function(g){
 var d=DV[g[0]].split("|"),dm=d[2].split(","),sb=d[3].split(","),want=[],gm=ans.g.filter(function(x){return dm.indexOf(x)>-1}),sc=0,why=[];ans.g.forEach(function(m){SB[m].forEach(function(o){want.push(o[0])})});var sg=(ans.sg||[]).filter(function(x){return want.indexOf(x)>-1}),sm2=sg.filter(function(x){return sb.indexOf(x)>-1});
 if(gm.length){sc+=2;why.push(gm.map(function(x){return GN[x]}).join("·")+" 장르")}if(sg.length?sm2.length:gm.length){sc+=1.5;if(sm2.length)why.push(sm2.map(function(x){return GN[x]}).join("·"))}if(ans.d=="x"||d[0]==ans.d){sc+=1;if(ans.d!="x")why.push(ans.d+"D")}if(ans.w=="x"||d[1].split(",").indexOf(ans.w)>-1){sc+=1;if(ans.w!="x")why.push(VN[ans.w]+" 시점")}
 if(has(g[4],ans.s)){sc+=1.5;why.push(SN[ans.s]+" 스타일")}
